@@ -8,6 +8,7 @@ public class EmAtendimentoState implements SituacaoAtendimento {
     @Override
     public void finalizar(Atendimento a) {
         a.setSituacao(new FinalizadoState());
+        a.notificarObservadores("FINALIZADO");
     }
 
     @Override

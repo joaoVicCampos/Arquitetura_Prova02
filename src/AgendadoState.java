@@ -13,6 +13,7 @@ public class AgendadoState implements SituacaoAtendimento {
     @Override
     public void cancelar(Atendimento a) {
         a.setSituacao(new CanceladoState());
+        a.notificarObservadores("CANCELADO");
     }
 
     @Override

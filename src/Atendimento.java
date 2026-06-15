@@ -1,12 +1,17 @@
+import java.util.ArrayList;
+import java.util.List;
+
 public class Atendimento {
     private Animal animal;
     private ServicoVeterinario servico;
     private SituacaoAtendimento situacao;
+    private List<Observador> observadores;
 
     public Atendimento(Animal animal, ServicoVeterinario servico) {
         this.animal = animal;
         this.servico = servico;
         this.situacao = new AgendadoState();
+        this.observadores = new ArrayList<>();
     }
 
     public void iniciar()   { situacao.iniciar(this); }
@@ -15,6 +20,20 @@ public class Atendimento {
 
     public void setSituacao(SituacaoAtendimento situacao) { this.situacao = situacao; }
     public SituacaoAtendimento getSituacao()              { return situacao; }
+
+    public void adicionarObservador(Observador observador) {
+        observadores.add(observador);
+    }
+
+    public void removerObservador(Observador observador) {
+        observadores.remove(observador);
+    }
+
+    public void notificarObservadores(String evento) {
+        for (Observador observador : observadores) {
+            observador.atualizar(evento, this);
+        }
+    }
 
     public double calcularValorFinal() {
         double valor = servico.getValorBase();
