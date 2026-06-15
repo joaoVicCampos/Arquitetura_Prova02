@@ -6,12 +6,15 @@ public class Atendimento {
     private ServicoVeterinario servico;
     private SituacaoAtendimento situacao;
     private List<Observador> observadores;
+    private CalculadoraValor calculadoraValor;
 
     public Atendimento(Animal animal, ServicoVeterinario servico) {
         this.animal = animal;
         this.servico = servico;
         this.situacao = new AgendadoState();
         this.observadores = new ArrayList<>();
+        // Inicializa com valor base
+        this.calculadoraValor = new ValorBase(servico.getValorBase(), servico.getNome());
     }
 
     public void iniciar()   { situacao.iniciar(this); }
@@ -35,10 +38,21 @@ public class Atendimento {
         }
     }
 
+    public void setCalculadoraValor(CalculadoraValor calculadora) {
+        this.calculadoraValor = calculadora;
+    }
+
     public double calcularValorFinal() {
-        double valor = servico.getValorBase();
-        if (animal.isAdotado()) valor *= 0.90;
-        return valor;
+        // Mantém compatibilidade com código antigo (desconto para animal adotado)
+        if (calculadoraValor.getClass().getSimpleName().equals("ValorBase") && animal.isAdotado()) {
+            return servico.getValorBase() * 0.90;
+        }
+        return calculadoraValor.calcular();
+    }
+
+    public String getDetalhamentoValor() {
+        return calculadoraValor.getDescricao() + "\n= Total: R$ " +
+               String.format("%.2f", calculadoraValor.calcular());
     }
 
     public Tutor getTutor()                { return animal.getTutor(); }
